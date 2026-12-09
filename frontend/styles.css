@@ -1,0 +1,59 @@
+.bg-grid-backdrop {
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(99, 102, 241, 0.14), transparent 36%),
+    radial-gradient(circle at 82% 8%, rgba(16, 185, 129, 0.08), transparent 32%),
+    linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+  background-size: auto, auto, 36px 36px, 36px 36px;
+}
+
+.gauge-ring {
+  transition: stroke-dashoffset 0.85s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease;
+}
+
+.filter-pill {
+  border: 1px solid rgba(51, 65, 85, 0.85);
+  background-color: rgba(15, 23, 42, 0.75);
+  color: #cbd5e1;
+}
+
+.filter-pill:hover {
+  border-color: rgba(99, 102, 241, 0.55);
+  color: #f8fafc;
+}
+
+.filter-pill.active-pill {
+  border-color: rgba(99, 102, 241, 0.85);
+  background-color: rgba(79, 70, 229, 0.22);
+  color: #e0e7ff;
+}
+
+.code-snippet-box pre {
+  margin: 0;
+  max-height: 20rem;
+  overflow: auto;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(51, 65, 85, 0.8);
+  background-color: #0b1120 !important;
+  padding: 0.875rem 1rem;
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.code-snippet-box pre code {
+  background: transparent !important;
+  padding: 0 !important;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+details summary::-webkit-details-marker {
+  display: none;
+}
+
+details[open] .chevron-icon {
+  transform: rotate(90deg);
+}
+
+.chevron-icon {
+  transition: transform 0.2s ease;
+}

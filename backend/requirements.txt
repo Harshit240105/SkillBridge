@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+pydantic
+python-dotenv
+PyGithub
+tree-sitter
+tree-sitter-language-pack
+chromadb
+google-genai
+httpx

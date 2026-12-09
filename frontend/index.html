@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillBridge — GitHub Readiness &amp; Gap Analyzer</title>
+  <link rel="icon" href="data:," />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/styles/github-dark.min.css" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+  <div class="bg-grid-backdrop pointer-events-none fixed inset-0 z-0"></div>
+
+  <div class="relative z-10 mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <header class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/15 ring-1 ring-indigo-400/30">
+          <svg class="h-5 w-5 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight text-white sm:text-2xl">SkillBridge</h1>
+          <p class="text-xs text-slate-400 sm:text-sm">AST + RAG Evidence Engine for GitHub Competency Verification</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs text-slate-400">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900/80 px-3 py-1 font-mono">
+          <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+          Local API Ready
+        </span>
+      </div>
+    </header>
+
+    <!-- Top Input Panel -->
+    <section class="mb-8 rounded-2xl border border-slate-800/80 bg-slate-900/70 p-6 shadow-2xl shadow-black/40 backdrop-blur">
+      <form id="analyze-form" class="space-y-5">
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
+          <div class="md:col-span-1">
+            <label for="github-username" class="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-300">
+              GitHub Username
+            </label>
+            <div class="relative">
+              <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500 font-mono text-sm">@</span>
+              <input
+                id="github-username"
+                name="github_username"
+                type="text"
+                required
+                placeholder="torvalds"
+                autocomplete="off"
+                class="w-full rounded-xl border border-slate-700/80 bg-slate-950/90 py-2.5 pl-8 pr-4 font-mono text-sm text-slate-100 placeholder-slate-500 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/25"
+              />
+            </div>
+            <p class="mt-2 text-xs text-slate-400">
+              Scans up to 6 most recently pushed public non-fork repositories.
+            </p>
+          </div>
+
+          <div class="md:col-span-2">
+            <div class="mb-2 flex items-center justify-between">
+              <label for="job-description" class="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+                Target Job Description
+              </label>
+              <button
+                type="button"
+                id="sample-jd-btn"
+                class="text-xs font-medium text-indigo-400 transition hover:text-indigo-300"
+              >
+                Insert sample JD
+              </button>
+            </div>
+            <textarea
+              id="job-description"
+              name="job_description"
+              rows="5"
+              required
+              placeholder="Paste the engineering job description here..."
+              class="w-full rounded-xl border border-slate-700/80 bg-slate-950/90 p-3.5 text-sm leading-relaxed text-slate-100 placeholder-slate-500 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/25"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-4 border-t border-slate-800/80 pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <label class="inline-flex cursor-pointer items-center gap-2.5 text-sm text-slate-300 select-none">
+            <input
+              id="force-refresh"
+              name="force_refresh"
+              type="checkbox"
+              class="h-4 w-4 rounded border-slate-600 bg-slate-950 text-indigo-500 focus:ring-indigo-500/40 focus:ring-offset-slate-900"
+            />
+            <span>Force Re-scan</span>
+            <span class="text-xs text-slate-500">(bypass SQLite cache)</span>
+          </label>
+
+          <button
+            id="analyze-btn"
+            type="submit"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-400/50 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <span>Analyze Readiness</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Error Banner -->
+    <div id="error-banner" class="mb-6 hidden rounded-xl border border-rose-500/30 bg-rose-950/50 p-4 text-sm text-rose-200">
+      <div class="flex items-start gap-3">
+        <svg class="mt-0.5 h-5 w-5 shrink-0 text-rose-400" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M18 10A8 8 0 112 10a8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+        </svg>
+        <div>
+          <p class="font-semibold text-rose-100">Analysis Error</p>
+          <p id="error-message" class="mt-0.5 text-rose-200/90"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading Panel -->
+    <section id="loading-section" class="mb-8 hidden rounded-2xl border border-indigo-500/25 bg-slate-900/75 p-8 text-center backdrop-blur">
+      <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-indigo-500/15 ring-1 ring-indigo-400/30">
+        <svg class="h-6 w-6 animate-spin text-indigo-400" viewBox="0 0 24 24" fill="none">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+        </svg>
+      </div>
+      <h2 class="text-base font-semibold text-white">Running GitHub AST &amp; RAG Evaluation</h2>
+      <p id="status-text" class="mt-1.5 text-sm text-slate-300">Initializing analysis job...</p>
+      <div class="mt-4 inline-flex items-center gap-3 rounded-full border border-slate-800 bg-slate-950/80 px-4 py-1.5 font-mono text-xs text-slate-400">
+        <span id="job-id-label">Job: —</span>
+        <span class="text-slate-600">|</span>
+        <span id="elapsed-label">0s elapsed</span>
+      </div>
+    </section>
+
+    <!-- Results Dashboard -->
+    <section id="results-section" class="hidden space-y-6">
+      <!-- Readiness Overview Card -->
+      <div class="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-6 shadow-xl backdrop-blur">
+        <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div class="flex flex-col items-center gap-6 sm:flex-row">
+            <!-- Radial Gauge -->
+            <div class="relative flex h-36 w-36 shrink-0 items-center justify-center">
+              <svg class="h-36 w-36 -rotate-90 transform" viewBox="0 0 120 120">
+                <circle
+                  cx="60"
+                  cy="60"
+                  r="52"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="10"
+                  class="text-slate-800"
+                />
+                <circle
+                  id="gauge-progress"
+                  cx="60"
+                  cy="60"
+                  r="52"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="10"
+                  stroke-linecap="round"
+                  stroke-dasharray="326.73"
+                  stroke-dashoffset="326.73"
+                  class="gauge-ring text-indigo-400"
+                />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span id="readiness-score-value" class="font-mono text-3xl font-bold text-white">0%</span>
+                <span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Readiness</span>
+              </div>
+            </div>
+
+            <!-- Summary Badges -->
+            <div class="space-y-3 text-center sm:text-left">
+              <div class="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                <span class="text-sm text-slate-400">Candidate:</span>
+                <span id="result-username" class="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-0.5 font-mono text-sm font-semibold text-indigo-300">@username</span>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-center gap-2.5 sm:justify-start">
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
+                  <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+                  Verified: <span id="verified-count" class="font-mono">0</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-300">
+                  <span class="h-2 w-2 rounded-full bg-amber-400"></span>
+                  Partial: <span id="partial-count" class="font-mono">0</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-rose-500/30 bg-rose-500/10 px-3 py-1 text-xs font-semibold text-rose-300">
+                  <span class="h-2 w-2 rounded-full bg-rose-400"></span>
+                  Missing: <span id="missing-count" class="font-mono">0</span>
+                </span>
+              </div>
+
+              <p class="text-xs text-slate-400">
+                Weighted score across must-have (2.0x), architecture pattern (1.5x), and nice-to-have (1.0x) competencies.
+              </p>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex items-center justify-center lg:justify-end">
+            <button
+              id="export-btn"
+              type="button"
+              class="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-950/90 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-indigo-500/50 hover:bg-slate-800 hover:text-white"
+            >
+              <svg class="h-4 w-4 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+              </svg>
+              <span>Export JSON Report</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div id="filter-buttons" class="flex flex-wrap items-center gap-2">
+          <button type="button" data-filter="ALL" class="filter-pill active-pill rounded-lg px-3.5 py-1.5 text-xs font-semibold transition">
+            All (<span id="filter-count-all">0</span>)
+          </button>
+          <button type="button" data-filter="Verified" class="filter-pill rounded-lg px-3.5 py-1.5 text-xs font-semibold transition">
+            Verified (<span id="filter-count-verified">0</span>)
+          </button>
+          <button type="button" data-filter="Partial" class="filter-pill rounded-lg px-3.5 py-1.5 text-xs font-semibold transition">
+            Partial (<span id="filter-count-partial">0</span>)
+          </button>
+          <button type="button" data-filter="Missing" class="filter-pill rounded-lg px-3.5 py-1.5 text-xs font-semibold transition">
+            Missing (<span id="filter-count-missing">0</span>)
+          </button>
+        </div>
+        <span id="visible-count-label" class="font-mono text-xs text-slate-400"></span>
+      </div>
+
+      <!-- Skill Cards Grid -->
+      <div id="skills-grid" class="grid grid-cols-1 gap-4"></div>
+    </section>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

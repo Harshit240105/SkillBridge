@@ -1,0 +1,22 @@
+# Environment variables & API keys (NEVER commit)
+.env
+.env.local
+
+# Python virtual environment & bytecode cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local SQLite database & ChromaDB artifacts
+*.db
+*.sqlite
+*.sqlite3
+chroma_db/
+
+# IDE & OS temporary files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
